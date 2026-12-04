@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- One page per language: `src/routes/index.tsx` (Georgian, default) and `src/routes/en.tsx` (English) both render `<Site lang>` from `src/components/site/`. Why: each language gets its own crawlable URL without duplicating layout.
+- All visible copy, menu items and gallery entries live in `src/lib/site-content.ts`, with both `ka` and `en` for every string. Why: one place to edit, and no text can ship in one language only.
+- Sections are in-page anchors (`SECTION_IDS`), navigated with `go()` in `Site.tsx`, which plays the transition curtain. Why: every section switch must show the Georgian transition.
+- The selected menu category is the `menu` search param, set with `<Link search>`. Why: tabs stay shareable and work before scripts load.
+- Label text uses the `caps` utility, never `uppercase`. Why: Georgian has no capitals and uppercasing can break glyphs.
+- The intro (`Preloader`) is CSS-only and mounted in `__root.tsx`. Why: it must end without scripts and not replay on language switch.

@@ -1,23 +1,36 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import { Site } from "@/components/site/Site";
+
+const title = "ელ დეპო — ქართული რესტორანი ქუთაისში, ღიაა 24/7";
+const description =
+  "ელ დეპო — ტრადიციული ქართული რესტორანი ქუთაისში, გრიშაშვილის ქ. 10. ხინკალი, ხაჭაპური, ლობიო ქოთანში, ლუდი და ღვინო. ღიაა 24 საათი, ყოველდღე.";
+
+// No og:image here: the hero photo is a relative asset URL, so hosting supplies the preview.
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): { menu?: string } => {
+    const menu = search["menu"];
+    return typeof menu === "string" ? { menu } : {};
+  },
+  head: () => ({
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "restaurant" },
+      { property: "og:locale", content: "ka_GE" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [
+      { rel: "alternate", hrefLang: "ka", href: "/" },
+      { rel: "alternate", hrefLang: "en", href: "/en" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+  const { menu } = Route.useSearch();
+  return <Site lang="ka" menu={menu} />;
 }
